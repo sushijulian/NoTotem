@@ -30,7 +30,10 @@ Alias: `/nt`. Works from the console too.
 
 ## Permission
 
-`nototem.admin` (op by default) for all commands.
+| Permission | Default | What it does |
+|---|---|---|
+| `nototem.admin` | op | Use all `/nototem` commands |
+| `nototem.bypass` | nobody | Not affected by the plugin (can carry and use totems, skipped by purge) |
 
 ## Configuration
 
@@ -40,7 +43,7 @@ Each option works on its own, and `enabled: false` turns everything off.
 
 ## Requirements
 
-Paper 26.x (built against Paper API 26.3), Java 25.
+Paper 1.21.1 and newer (including 26.x), Java 21 or newer. Built against Paper API 1.21.1.
 
 ## Known limits
 
@@ -55,4 +58,4 @@ Paper 26.x (built against Paper API 26.3), Java 25.
 gradle build
 ```
 
-The jar is in `build/libs/NoTotem-1.0.0.jar`.
+The jar is in `build/libs/NoTotem-1.1.0.jar`.

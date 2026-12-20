@@ -75,6 +75,11 @@ final class TotemGuard implements Listener, TabExecutor {
         return c.getBoolean("enabled", true) && c.getBoolean(key, true);
     }
 
+    /** Players with nototem.bypass are not affected by the plugin. */
+    private static boolean bypassed(Entity entity) {
+        return entity instanceof Player p && p.hasPermission("nototem.bypass");
+    }
+
     private boolean pickupOrStorage() {
         FileConfiguration c = plugin.getConfig();
         return c.getBoolean("enabled", true)
@@ -191,7 +196,7 @@ final class TotemGuard implements Listener, TabExecutor {
     @EventHandler(ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
-        if (!on("prevent-pickup")) return;
+        if (!on("prevent-pickup") || bypassed(player)) return;
 
         Item item = event.getItem();
         ItemStack stack = item.getItemStack();
@@ -213,7 +218,7 @@ final class TotemGuard implements Listener, TabExecutor {
     // ------------------------------------------------------------------
 
     private void scan(Player player) {
-        if (!on("remove-on-join")) return;
+        if (!on("remove-on-join") || bypassed(player)) return;
         int removed = strip(player.getInventory());
         if (on("remove-existing")) removed += strip(player.getEnderChest());
         if (removed > 0) notifyRemoved(player, removed);
@@ -243,7 +248,7 @@ final class TotemGuard implements Listener, TabExecutor {
 
     @EventHandler(ignoreCancelled = true)
     public void onClick(InventoryClickEvent event) {
-        if (!pickupOrStorage()) return;
+        if (!pickupOrStorage() || bypassed(event.getWhoClicked())) return;
         Player player = event.getWhoClicked() instanceof Player p ? p : null;
         int removed = 0;
 
@@ -294,7 +299,7 @@ final class TotemGuard implements Listener, TabExecutor {
     /** Creative mode grabbing a totem out of the item menu. */
     @EventHandler(ignoreCancelled = true)
     public void onCreative(InventoryCreativeEvent event) {
-        if (!on("prevent-pickup")) return;
+        if (!on("prevent-pickup") || bypassed(event.getWhoClicked())) return;
         if (isTotem(event.getCursor()) || isTotem(event.getCurrentItem())) {
             event.setCancelled(true);
             if (event.getWhoClicked() instanceof Player player) notifyRemoved(player, 1);
@@ -303,7 +308,7 @@ final class TotemGuard implements Listener, TabExecutor {
 
     @EventHandler(ignoreCancelled = true)
     public void onDrag(InventoryDragEvent event) {
-        if (!pickupOrStorage()) return;
+        if (!pickupOrStorage() || bypassed(event.getWhoClicked())) return;
         if (isTotem(event.getOldCursor())) {
             event.setCancelled(true);
             event.getWhoClicked().setItemOnCursor(null);
@@ -313,7 +318,7 @@ final class TotemGuard implements Listener, TabExecutor {
 
     @EventHandler(ignoreCancelled = true)
     public void onSwapHands(PlayerSwapHandItemsEvent event) {
-        if (!pickupOrStorage()) return;
+        if (!pickupOrStorage() || bypassed(event.getPlayer())) return;
         Player player = event.getPlayer();
         PlayerInventory inv = player.getInventory();
         int removed = 0;
@@ -350,7 +355,7 @@ final class TotemGuard implements Listener, TabExecutor {
     /** Totems that were stored before the plugin was installed disappear when the container is opened. */
     @EventHandler(ignoreCancelled = true)
     public void onOpen(InventoryOpenEvent event) {
-        if (!on("remove-existing")) return;
+        if (!on("remove-existing") || bypassed(event.getPlayer())) return;
         int removed = strip(event.getInventory());
         if (event.getPlayer() instanceof Player player) {
             removed += strip(player.getInventory());
@@ -366,7 +371,7 @@ final class TotemGuard implements Listener, TabExecutor {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onResurrect(EntityResurrectEvent event) {
         if (!on("block-use")) return;
-        if (event.getEntity() instanceof Player) event.setCancelled(true);
+        if (event.getEntity() instanceof Player player && !bypassed(player)) event.setCancelled(true);
     }
 
     // ------------------------------------------------------------------
@@ -376,6 +381,7 @@ final class TotemGuard implements Listener, TabExecutor {
     private int purge() {
         int removed = 0;
         for (Player player : Bukkit.getOnlinePlayers()) {
+            if (bypassed(player)) continue;
             removed += strip(player.getInventory());
             removed += strip(player.getEnderChest());
         }

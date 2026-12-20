@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "dev.nototem"
-version = "1.0.0"
+version = "1.1.0"
 
 repositories {
     mavenCentral()
@@ -11,12 +11,13 @@ repositories {
 }
 
 dependencies {
-    // Paper's new version scheme: 26.3.build.+ = latest 26.3 build
-    compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    // Oldest supported version: the same jar also runs on newer Paper (26.x)
+    compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
 }
 
-java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+tasks.withType<JavaCompile> {
+    // Java 21 bytecode: runs on Paper 1.21.1 and on newer servers. JDK 21 or newer can build it.
+    options.release.set(21)
 }
 
 tasks.processResources {
